@@ -14,6 +14,7 @@ Toi uu hoa: giai lap bai toan quyet dinh "co lich nao Cmax <= UB khong?"
 Vi du:
   python osspr_sat.py --demo
   python osspr_sat.py --csv Brucker_instances.csv --instance j3-per0-1 --seed 1
+  python osspr_sat.py --taillard 4 4 1166510396 164000672 --scale 10
 """
 import argparse
 import csv
@@ -367,6 +368,8 @@ def main():
     ap.add_argument("--demo", action="store_true", help="instance nho co san")
     ap.add_argument("--csv", help="file Brucker_instances.csv")
     ap.add_argument("--instance", help="ID instance, vd j3-per0-1")
+    ap.add_argument("--taillard", nargs=4, type=int, metavar=("N", "M", "TSEED", "MSEED"),
+                    help="sinh instance open shop cua Taillard (Bang 6), vd 4 4 1166510396 164000672")
     ap.add_argument("--seed", type=int, default=1, help="seed sinh so lan lap")
     ap.add_argument("--scale", type=int, default=1,
                     help="chia thoi gian cho SCALE (lam tron len) de thu nghiem; "
@@ -385,6 +388,12 @@ def main():
     if a.demo:
         n, m, P, name = 2, 2, [[4, 3], [6, 2]], "demo"
         reps = [1, 0]
+    elif a.taillard:
+        from tools.taillard_openshop import openshop, to_machine_matrix
+        n, m, ts, ms = a.taillard
+        P = to_machine_matrix(*openshop(n, m, ts, ms))
+        name = f"taillard_{n}x{m}_{ts}"
+        reps = make_reps(n, rng)
     elif a.csv and a.instance:
         n, m, P = load_csv_instance(a.csv, a.instance)
         name = a.instance
@@ -394,7 +403,7 @@ def main():
         P = [[max(1, v) for v in r] for r in P]
         reps = make_reps(n, rng)
     else:
-        ap.error("can --demo hoac --csv + --instance")
+        ap.error("can --demo, --taillard, hoac --csv + --instance")
     if a.scale > 1:
         P = [[-(-v // a.scale) for v in r] for r in P]
         print(f"[data] da scale thoi gian /{a.scale} (lam tron len)")

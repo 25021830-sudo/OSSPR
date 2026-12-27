@@ -1,0 +1,3 @@
+python-sat
+# chi can cho tools/cross_check.py (doi chieu voi CP-SAT)
+ortools
